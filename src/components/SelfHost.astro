@@ -1,0 +1,167 @@
+---
+import CodeTabs from './CodeTabs.svelte';
+import { highlight } from '../lib/highlight';
+import { links } from '../data/project';
+import type { Dictionary } from '../i18n';
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+
+const nixos = await highlight(
+  `{
+  inputs.modlet.url = "github:lucaaaaum/modlet";
+
+  outputs = { nixpkgs, modlet, ... }: {
+    nixosConfigurations.host = nixpkgs.lib.nixosSystem {
+      modules = [
+        modlet.nixosModules.modlet
+        {
+          services.modlet = {
+            enable = true;
+            secretsFile = "/run/secrets/modlet"; # DATABASE_URL=…
+          };
+        }
+      ];
+    };
+  };
+}`,
+  'nix',
+);
+
+const binary = await highlight(
+  `curl -Lo modlet ${links.binary}
+chmod +x modlet
+
+DATABASE_URL="postgresql://modlet@localhost/modlet" ./modlet`,
+  'bash',
+);
+
+const source = await highlight(
+  `git clone ${links.repository}
+cd modlet
+
+nix build .#modlet       # or: go build ./cmd/modlet
+DATABASE_URL="postgresql://modlet@localhost/modlet" ./result/bin/modlet`,
+  'bash',
+);
+
+const token = await highlight(
+  `DATABASE_URL=… modlet token create -name admin -expires-in-days 90`,
+  'bash',
+);
+
+const variables = [
+  ['DATABASE_URL', 'postgresql://…'],
+  ['PORT', '8080'],
+  ['PROMPT_INJECTION_GUARD', 'true'],
+  ['JOB_GRACE_PERIOD', '60s'],
+];
+---
+
+<section class="section" id="self-host">
+  <div class="container grid">
+    <div class="copy">
+      <div class="section-head">
+        <p class="eyebrow">{t.selfHost.eyebrow}</p>
+        <h2>{t.selfHost.title}</h2>
+        <p>{t.selfHost.lede}</p>
+      </div>
+      <dl dir="ltr">
+        {
+          variables.map(([name, value]) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="code">
+      <CodeTabs
+        client:visible
+        tabs={[
+          { label: t.selfHost.nixos, html: nixos },
+          { label: t.selfHost.binary, html: binary },
+          { label: t.selfHost.source, html: source },
+        ]}
+      />
+      <p>{t.selfHost.token}</p>
+      <div class="token" set:html={token} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .section {
+    border-block: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .grid {
+    display: grid;
+    gap: 40px;
+  }
+
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: 0.8fr 1.2fr;
+      align-items: start;
+    }
+  }
+
+  .section-head {
+    margin-block-end: 32px;
+  }
+
+  dl {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--border);
+    overflow: hidden;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 14px;
+    background: var(--surface);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--faint);
+  }
+
+  .code {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .code > p {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .token {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,279 @@
+---
+import type { Dictionary } from '../i18n';
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const l = t.lifecycle;
+
+const states = [
+  { key: 'pending', tone: 'accent', text: l.states.pending },
+  { key: 'reviewed', tone: 'dismissed', text: l.states.reviewed },
+  { key: 'failed', tone: 'upheld', text: l.states.failed },
+] as const;
+---
+
+<div class="lifecycle">
+  <div class="copy">
+    <h3>{l.title}</h3>
+    <p>{l.lede}</p>
+    <ul>
+      {
+        states.map((s) => (
+          <li>
+            <code class={`state ${s.tone}`}>{s.key}</code>
+            <span>{s.text}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="diagram" dir="ltr">
+    <svg class="wide" viewBox="-80 0 720 310" role="img" aria-label={l.title}>
+      <defs>
+        <marker id="arrow-wide" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10z" class="arrowhead"></path>
+        </marker>
+      </defs>
+
+      <path class="edge" d="M-70 160 H38" marker-end="url(#arrow-wide)"></path>
+      <text class="edge-label" x="-16" y="148">{l.register}</text>
+
+      <path class="edge flow" d="M190 150 C320 150 320 80 448 80" marker-end="url(#arrow-wide)"></path>
+      <text class="edge-label" x="320" y="119">{l.stored}</text>
+
+      <path class="edge flow" d="M190 170 C320 170 320 240 448 240" marker-end="url(#arrow-wide)"></path>
+      <text class="edge-label" x="320" y="209">{l.exhausted}</text>
+
+      <path class="edge back" d="M525 50 C525 10 115 10 115 128" marker-end="url(#arrow-wide)"></path>
+      <text class="edge-label" x="320" y="34">{l.reprocess}</text>
+
+      <path class="edge back" d="M525 270 C525 310 115 310 115 192" marker-end="url(#arrow-wide)"></path>
+      <text class="edge-label" x="320" y="294">{l.reprocess}</text>
+
+      <g class="node accent">
+        <rect x="40" y="130" width="150" height="60" rx="14"></rect>
+        <text x="115" y="165">pending</text>
+      </g>
+      <g class="node dismissed">
+        <rect x="450" y="50" width="150" height="60" rx="14"></rect>
+        <text x="525" y="85">reviewed</text>
+      </g>
+      <g class="node upheld">
+        <rect x="450" y="210" width="150" height="60" rx="14"></rect>
+        <text x="525" y="245">failed</text>
+      </g>
+    </svg>
+
+    <svg class="tall" viewBox="0 0 360 410" role="img" aria-label={l.title}>
+      <defs>
+        <marker id="arrow-tall" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 10 5 0 10z" class="arrowhead"></path>
+        </marker>
+      </defs>
+
+      <path class="edge" d="M180 4 V58" marker-end="url(#arrow-tall)"></path>
+      <text class="edge-label start" x="190" y="34">{l.register}</text>
+
+      <path class="edge flow" d="M150 116 C150 210 90 220 90 298" marker-end="url(#arrow-tall)"></path>
+      <text class="edge-label" x="118" y="214">{l.stored}</text>
+
+      <path class="edge flow" d="M210 116 C210 210 270 220 270 298" marker-end="url(#arrow-tall)"></path>
+      <text class="edge-label" x="244" y="240">{l.exhausted}</text>
+
+      <path class="edge back" d="M30 300 C4 220 30 96 103 88" marker-end="url(#arrow-tall)"></path>
+      <text class="edge-label" x="34" y="160">{l.reprocess}</text>
+
+      <path class="edge back" d="M330 300 C356 220 330 96 257 88" marker-end="url(#arrow-tall)"></path>
+      <text class="edge-label" x="326" y="160">{l.reprocess}</text>
+
+      <g class="node accent">
+        <rect x="105" y="60" width="150" height="56" rx="14"></rect>
+        <text x="180" y="93">pending</text>
+      </g>
+      <g class="node dismissed">
+        <rect x="20" y="300" width="140" height="56" rx="14"></rect>
+        <text x="90" y="333">reviewed</text>
+      </g>
+      <g class="node upheld">
+        <rect x="200" y="300" width="140" height="56" rx="14"></rect>
+        <text x="270" y="333">failed</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<style>
+  .lifecycle {
+    display: grid;
+    gap: 40px;
+    align-items: center;
+    margin-block-start: 88px;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius) + 6px);
+    background: var(--bg-subtle);
+  }
+
+  @media (min-width: 1000px) {
+    .lifecycle {
+      grid-template-columns: 0.7fr 1.3fr;
+      padding: 40px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .lifecycle {
+      padding: 20px 16px;
+    }
+  }
+
+  .copy {
+    display: grid;
+    gap: 14px;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .copy > p {
+    margin: 0;
+    color: var(--muted);
+  }
+
+  ul {
+    display: grid;
+    gap: 12px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .state {
+    justify-self: start;
+    padding: 1px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  .state.accent {
+    color: var(--accent);
+  }
+  .state.dismissed {
+    color: var(--dismissed);
+  }
+  .state.upheld {
+    color: var(--upheld);
+  }
+
+  .diagram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .tall {
+    display: none !important;
+    max-width: 400px;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 640px) {
+    .wide {
+      display: none !important;
+    }
+    .tall {
+      display: block !important;
+    }
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 2;
+  }
+
+  .edge.flow {
+    stroke: var(--accent);
+    stroke-dasharray: 6 6;
+    animation: march 1.2s linear infinite;
+  }
+
+  .edge.back {
+    stroke-dasharray: 3 5;
+  }
+
+  @keyframes march {
+    to {
+      stroke-dashoffset: -12;
+    }
+  }
+
+  .arrowhead {
+    fill: var(--border-strong);
+  }
+
+  .edge-label {
+    font-family: var(--sans);
+    font-size: 15px;
+    fill: var(--muted);
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: var(--bg-subtle);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+
+  .edge-label.start {
+    text-anchor: start;
+  }
+
+  .node rect {
+    fill: var(--surface);
+    stroke-width: 2;
+  }
+
+  .node text {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    text-anchor: middle;
+  }
+
+  .node.accent rect {
+    stroke: var(--accent);
+  }
+  .node.accent text {
+    fill: var(--accent);
+  }
+  .node.dismissed rect {
+    stroke: var(--dismissed);
+  }
+  .node.dismissed text {
+    fill: var(--dismissed);
+  }
+  .node.upheld rect {
+    stroke: var(--upheld);
+  }
+  .node.upheld text {
+    fill: var(--upheld);
+  }
+</style>

@@ -1,0 +1,74 @@
+# AGENTS.md
+
+This file provides guidance to coding agents working with code in this repository.
+
+## What this is
+
+The landing page of [modlet](https://github.com/lucaaaaum/modlet), an open-source Go API that moderates content with an LLM agent. It is a static [Astro](https://astro.build) site, with [Svelte 5](https://svelte.dev) (runes) for the interactive islands, served by GitHub Pages at <https://modlet.lucasrenato.com>. The domain's DNS is on Cloudflare; the custom domain is set in the repository's Pages settings, so there is no `CNAME` file.
+
+## Development
+
+The Nix flake's dev shell brings Node (`nix develop`, or `direnv allow` with `use flake` in `.envrc`). When starting the dev server, use background mode:
+
+```
+astro dev --background
+```
+
+Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+
+Before calling a change done:
+
+```sh
+npx astro check   # types, including every locale against en.ts; must report 0 errors and 0 warnings
+npx astro build   # static site in dist/, 10 pages
+```
+
+For visual changes, look at the page rather than trusting the code: headless Firefox can take screenshots of the dev server (`firefox --headless -no-remote -profile <empty dir> --window-size=1440,2000 --screenshot out.png http://localhost:4321/pt/`). Check a desktop and a phone width (390px), a right-to-left locale (`/ar/`) and the dark theme (a profile whose `user.js` sets `ui.systemUsesDarkTheme` to 1).
+
+## Layout
+
+- `src/pages/index.astro` (English, at `/`) and `src/pages/[lang]/index.astro` (every other locale) both render `src/components/Home.astro`, which composes the sections.
+- `src/layouts/Base.astro` holds the design tokens (`--accent`, `--surface`, `--muted`, …) for the light and dark themes. Use the tokens; don't hard-code colours in components.
+- `src/data/project.ts` holds the repository links and the modlet version (see below). `src/data/examples.ts` builds the examples' requests, MCP tool calls and reviews from each locale's texts.
+- `src/components/SequenceDiagram.svelte` is the "How it works" diagram; `ExamplesCarousel.svelte`, `CodeTabs.svelte` and `ThemeToggle.svelte` are the other islands. Everything else is a static `.astro` component.
+- `src/components/Logo.astro` and `public/favicon.svg` hold a placeholder monogram until modlet has a real logo; swapping the logo means replacing only those two files.
+
+## Translations
+
+The page is served in ten languages: English at `/`, and the others under their code (`/pt/`, `/zh/`, `/ar/`, …), listed in `src/i18n/languages.ts`.
+
+- Each locale's interface strings are a file in `src/i18n/locales/`, typed against `en.ts`, so a missing or extra string fails `npx astro check`. Any new string goes into all ten files.
+- The examples' human text (notes, titles, messages, tool results, review summaries) is translated too, one file per locale in `src/i18n/examples/`. JSON keys and enum values (`positive`, `scam`, …) stay in English, because they are the API.
+- Protocol names in the diagram (`POST /reports`, `report.reviewed`, `2xx`, …) and code samples stay untranslated.
+- Arabic and Urdu are right to left. Use logical CSS properties (`inset-inline-start`, `margin-inline`, `border-inline-*`) and mirror directional icons under `[dir='rtl']`.
+
+## The "How it works" diagram
+
+A sequence diagram with four lanes: your platform, modlet, the LLM provider and your MCP servers. Only modlet is coloured (`--accent`); the other three stay neutral grey. Each of the nine steps is one message between lanes, explained in the side panel.
+
+- One JavaScript clock (`requestAnimationFrame`) drives the highlighted row, the travelling dot and the panel, so they can't drift apart. Don't move any of it back to independent CSS animations.
+- Each step lasts 7.5 s (`STEP_MS`); the dot crosses its arrow in the first 1.5 s (`TRAVEL_MS`). The text of a step is about 30 words, so if readers can't finish, raise it towards 10 s.
+- Hovering with a mouse freezes everything where it is; keyboard focus pauses it too, but a mouse click doesn't leave it paused. Clicking a row, or the panel's previous/next arrows, jumps to that step. It also stops when scrolled off screen and doesn't move the dot under `prefers-reduced-motion`.
+
+## Version and deploy
+
+- `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`, on manual runs and once a day (06:17 UTC).
+- The modlet version shown on the page is never written by hand: `src/data/project.ts` fetches the latest release of `lucaaaaum/modlet` from the GitHub API at build time (with `GITHUB_TOKEN` in CI), and takes the self-host download link from that release's `x86_64-linux` asset. In CI a failed lookup fails the build, so a stale version is never deployed; locally, without network, it falls back to `v0.1.0` with a warning.
+- The daily build is what picks up a new release. Making modlet's release workflow trigger this deploy (which needs a token with access to this repository) is a possible improvement, not yet done.
+
+## Open decisions
+
+- Documentation: the plan is Astro Starlight under `/docs`, either reading Markdown from a `docs/` folder in the modlet repository (recommended) or from its GitHub wiki, which doesn't exist yet. Not decided.
+
+## Documentation
+
+Full documentation: https://docs.astro.build
+
+Consult these guides before working on related tasks:
+
+- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
+- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
+- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
+- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
+- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
+- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)

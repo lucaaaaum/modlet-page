@@ -1,0 +1,20 @@
+---
+// Placeholder monogram until the real logo is ready.
+// To swap it, replace this SVG and public/favicon.svg.
+interface Props {
+  size?: number;
+}
+
+const { size = 28 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+  <rect width="32" height="32" rx="9" fill="var(--accent)"></rect>
+  <path
+    d="M9.5 22.5v-7a3.25 3.25 0 0 1 6.5 0v7m0-7a3.25 3.25 0 0 1 6.5 0v7"
+    fill="none"
+    stroke="var(--on-accent)"
+    stroke-width="2.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"></path>
+</svg>

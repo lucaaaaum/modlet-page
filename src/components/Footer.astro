@@ -1,0 +1,80 @@
+---
+import Logo from './Logo.astro';
+import { links, latestVersion } from '../data/project';
+import type { Dictionary } from '../i18n';
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+---
+
+<footer>
+  <div class="container inner">
+    <div class="brand">
+      <Logo size={22} />
+      <span>modlet</span>
+      <code>{latestVersion}</code>
+    </div>
+    <p>
+      {t.footer.license}{' '}
+      {t.footer.madeBy} <a href="https://github.com/lucaaaaum">Lucas Renato</a>.
+    </p>
+    <nav>
+      <a href={links.repository}>{t.footer.source}</a>
+      <a href={links.releases}>{t.footer.releases}</a>
+      <a href={links.docs}>{t.nav.docs}</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  footer {
+    padding-block: 40px;
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+  }
+
+  code {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--faint);
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  nav {
+    display: flex;
+    gap: 20px;
+  }
+
+  nav a,
+  p a {
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  p a:hover {
+    color: var(--text);
+  }
+</style>

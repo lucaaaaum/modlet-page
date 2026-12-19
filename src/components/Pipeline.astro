@@ -1,0 +1,37 @@
+---
+import Lifecycle from './Lifecycle.astro';
+import SequenceDiagram from './SequenceDiagram.svelte';
+import type { Dictionary } from '../i18n';
+
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const p = t.pipeline;
+---
+
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{p.eyebrow}</p>
+      <h2>{p.title}</h2>
+      <p>{p.lede}</p>
+    </div>
+
+    <SequenceDiagram
+      client:visible
+      steps={p.steps}
+      strings={{
+        lanes: p.lanes,
+        hint: p.hint,
+        paused: p.paused,
+        step: p.step,
+        previousStep: p.previousStep,
+        nextStep: p.nextStep,
+      }}
+    />
+
+    <Lifecycle t={t} />
+  </div>
+</section>
