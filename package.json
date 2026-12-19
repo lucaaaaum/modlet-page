@@ -7,7 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "dev:docs": "astro dev --config docs.config.mjs --ignore-lock",
+    "build": "astro build && astro build --config docs.config.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

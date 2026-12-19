@@ -18,19 +18,25 @@ if (!existsSync(resolve(docsDir, 'en'))) {
 }
 
 /**
- * The URL path of a documentation page. English is served at /docs/, the
- * other languages at /<code>/docs/, like the landing page's / and /<code>/.
+ * The collection id of docs/<locale>/<page>.md. English is Starlight's root
+ * locale, so its pages have no prefix: en/reports.md is reports, served at
+ * /docs/reports/, and pt/reports.md is pt/reports, at /docs/pt/reports/. A
+ * language's index is the bare code (pt), as Astro's own glob loader names it.
+ * @param {string} file path relative to the docs folder
+ */
+export function docsId(file) {
+  const m = /^([a-z]{2})\/([a-z0-9-]+)\.md$/.exec(file);
+  if (!m) throw new Error(`Unexpected documentation file: ${file}`);
+  if (m[1] === 'en') return m[2];
+  return m[2] === 'index' ? m[1] : `${m[1]}/${m[2]}`;
+}
+
+/**
+ * The URL of a documentation page.
  * @param {string} locale
  * @param {string} page file name without .md; index is the language's home
  */
 export function docsPath(locale, page = 'index') {
-  const root = locale === 'en' ? '/docs/' : `/${locale}/docs/`;
+  const root = locale === 'en' ? '/docs/' : `/docs/${locale}/`;
   return page === 'index' ? root : `${root}${page}/`;
-}
-
-/** Collection id of docs/<locale>/<page>.md, which Starlight serves at that id. */
-export function docsId(file) {
-  const m = /^([a-z]{2})\/([a-z0-9-]+)\.md$/.exec(file);
-  if (!m) throw new Error(`Unexpected documentation file: ${file}`);
-  return docsPath(m[1], m[2]).slice(1, -1);
 }

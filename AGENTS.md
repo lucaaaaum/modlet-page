@@ -16,7 +16,9 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
-The documentation pages are not in this repository: they are read from the `docs/` folder of modlet (see below), and nothing builds without them. Clone modlet into `./modlet` (gitignored), or point `MODLET_DOCS` at a `docs/` folder, such as a modlet branch you are writing documentation on:
+The documentation is a second Astro build (see below), with its own dev server: `npm run dev:docs` serves it at <http://localhost:4322/docs/>, beside the landing page on 4321 (it passes `--ignore-lock`, so `astro dev stop` and `status` only see the landing page's server; run it as a background task). In development the landing page's Docs link leads nowhere, since only the built site has both.
+
+Its pages are not in this repository: they are read from the `docs/` folder of modlet, and the documentation doesn't build without them. Clone modlet into `./modlet` (gitignored), or point `MODLET_DOCS` at a `docs/` folder, such as a modlet branch you are writing documentation on:
 
 ```sh
 git clone --depth 1 https://github.com/lucaaaaum/modlet modlet
@@ -25,8 +27,9 @@ git clone --depth 1 https://github.com/lucaaaaum/modlet modlet
 Before calling a change done:
 
 ```sh
-npx astro check   # types, including every locale against en.ts; must report 0 errors and 0 warnings
-npx astro build   # static site in dist/: 10 landing pages and 110 documentation pages
+npx astro check                           # landing page types, including every locale against en.ts; 0 errors and 0 warnings
+npx astro check --config docs.config.mjs  # documentation types; 0 errors and 0 warnings
+npm run build                             # both builds: 10 landing pages in dist/, 110 documentation pages in dist/docs/
 ```
 
 For visual changes, look at the page rather than trusting the code: headless Firefox can take screenshots of the dev server (`firefox --headless -no-remote -profile <empty dir> --window-size=1440,2000 --screenshot out.png http://localhost:4321/pt/`). Check a desktop and a phone width (390px), a right-to-left locale (`/ar/`) and the dark theme (a profile whose `user.js` sets `ui.systemUsesDarkTheme` to 1).
@@ -64,12 +67,12 @@ A sequence diagram with four lanes: your platform, modlet, the LLM provider and 
 
 ## Documentation
 
-modlet's documentation is served by [Starlight](https://starlight.astro.build) on this site: English at `/docs/`, the other languages at `/<code>/docs/`, next to the landing page at `/` and `/<code>/` (Starlight takes a page's language from the first segment of its path, so `/docs/pt/` would not work).
+modlet's documentation is served by [Starlight](https://starlight.astro.build) on this site: English at `/docs/`, the other languages at `/docs/<code>/`. Starlight takes a page's language from the first segment of its path, so it can't live under `/docs` inside the landing page's build: it is a separate build, `docs.config.mjs` with `base: '/docs'` and its sources in `docs-site/`, written into `dist/docs/` after the landing page (`npm run build`). Keep it that way rather than moving the languages in front of `/docs`.
 
 - The Markdown lives in modlet's repository, in `docs/<code>/<page>.md`, which also feeds modlet's GitHub wiki (English only). Write and fix documentation there, not here.
-- `docs-integration/source.mjs` finds that folder and maps each file to its URL; `src/content.config.ts` loads it as Starlight's `docs` collection; `docs-integration/md-links.mjs` turns the pages' relative links (`reports.md#lifecycle`) into site URLs in the same language.
-- `astro.config.mjs` holds the Starlight setup: the ten locales (English as the root locale) and the sidebar, whose group labels are translated there. A new page in modlet needs a sidebar entry here.
-- `src/styles/docs.css` gives the documentation the brand's teal and fonts, and keeps code left to right in Arabic and Urdu.
+- `docs-site/source.mjs` finds that folder and maps each file to its page; `docs-site/content.config.ts` loads it as Starlight's `docs` collection; `docs-site/md-links.mjs` turns the pages' relative links (`reports.md#lifecycle`) into site URLs in the same language.
+- `docs.config.mjs` holds the Starlight setup: the ten locales (English as the root locale) and the sidebar, whose group labels are translated there. Starlight looks those labels up by each locale's `lang` (`pt-BR`, `zh-Hans`), not by its code. A new page in modlet needs a sidebar entry here.
+- `docs-site/styles/docs.css` gives the documentation the brand's teal and fonts, and keeps code left to right in Arabic and Urdu.
 - The nav and footer link to the documentation in the page's language (`docsPath` in `src/i18n/languages.ts`).
 - The deploy checks out modlet's latest release, so the documentation always describes the version shown in the footer. A release without `docs/` fails the build: the first one with it is v0.2.0.
 

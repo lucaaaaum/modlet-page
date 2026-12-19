@@ -21,7 +21,7 @@ export function localePath(locale: Locale): string {
   return locale === defaultLocale ? '/' : `/${locale}/`;
 }
 
-/** The documentation's home in a language, served by Starlight (see docs-integration/source.mjs). */
+/** The documentation's home in a language: /docs/ in English, /docs/<code>/ in the others (see docs.config.mjs). */
 export function docsPath(locale: Locale): string {
-  return `${localePath(locale)}docs/`;
+  return locale === defaultLocale ? '/docs/' : `/docs/${locale}/`;
 }

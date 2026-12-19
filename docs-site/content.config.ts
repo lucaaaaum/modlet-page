@@ -1,10 +1,10 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { docsSchema } from '@astrojs/starlight/schema';
-import { docsDir, docsId } from '../docs-integration/source.mjs';
+import { docsDir, docsId } from './source.mjs';
 
 // modlet's documentation, read from its repository's docs/ folder. Each
-// docs/<code>/<page>.md becomes the entry Starlight serves at /<code>/docs/<page>/,
+// docs/<code>/<page>.md becomes the entry Starlight serves at /docs/<code>/<page>/,
 // and English at /docs/<page>/.
 export const collections = {
   docs: defineCollection({
