@@ -25,6 +25,19 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+      # The documentation is read from modlet's docs/ folder, at the latest
+      # release, so it always describes the version shown on the page.
+      - name: Find modlet's latest release
+        id: modlet
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "tag=$(gh release view --repo lucaaaaum/modlet --json tagName --jq .tagName)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: lucaaaaum/modlet
+          ref: ${{ steps.modlet.outputs.tag }}
+          path: modlet
+          sparse-checkout: docs
       - uses: withastro/action@v6
 
   deploy:

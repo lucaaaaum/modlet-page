@@ -16,11 +16,17 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+The documentation pages are not in this repository: they are read from the `docs/` folder of modlet (see below), and nothing builds without them. Clone modlet into `./modlet` (gitignored), or point `MODLET_DOCS` at a `docs/` folder, such as a modlet branch you are writing documentation on:
+
+```sh
+git clone --depth 1 https://github.com/lucaaaaum/modlet modlet
+```
+
 Before calling a change done:
 
 ```sh
 npx astro check   # types, including every locale against en.ts; must report 0 errors and 0 warnings
-npx astro build   # static site in dist/, 10 pages
+npx astro build   # static site in dist/: 10 landing pages and 110 documentation pages
 ```
 
 For visual changes, look at the page rather than trusting the code: headless Firefox can take screenshots of the dev server (`firefox --headless -no-remote -profile <empty dir> --window-size=1440,2000 --screenshot out.png http://localhost:4321/pt/`). Check a desktop and a phone width (390px), a right-to-left locale (`/ar/`) and the dark theme (a profile whose `user.js` sets `ui.systemUsesDarkTheme` to 1).
@@ -56,9 +62,16 @@ A sequence diagram with four lanes: your platform, modlet, the LLM provider and 
 - The modlet version shown on the page is never written by hand: `src/data/project.ts` fetches the latest release of `lucaaaaum/modlet` from the GitHub API at build time (with `GITHUB_TOKEN` in CI), and takes the self-host download link from that release's `x86_64-linux` asset. In CI a failed lookup fails the build, so a stale version is never deployed; locally, without network, it falls back to `v0.1.0` with a warning.
 - The daily build is what picks up a new release. Making modlet's release workflow trigger this deploy (which needs a token with access to this repository) is a possible improvement, not yet done.
 
-## Open decisions
+## Documentation
 
-- Documentation: the plan is Astro Starlight under `/docs`, either reading Markdown from a `docs/` folder in the modlet repository (recommended) or from its GitHub wiki, which doesn't exist yet. Not decided.
+modlet's documentation is served by [Starlight](https://starlight.astro.build) on this site: English at `/docs/`, the other languages at `/<code>/docs/`, next to the landing page at `/` and `/<code>/` (Starlight takes a page's language from the first segment of its path, so `/docs/pt/` would not work).
+
+- The Markdown lives in modlet's repository, in `docs/<code>/<page>.md`, which also feeds modlet's GitHub wiki (English only). Write and fix documentation there, not here.
+- `docs-integration/source.mjs` finds that folder and maps each file to its URL; `src/content.config.ts` loads it as Starlight's `docs` collection; `docs-integration/md-links.mjs` turns the pages' relative links (`reports.md#lifecycle`) into site URLs in the same language.
+- `astro.config.mjs` holds the Starlight setup: the ten locales (English as the root locale) and the sidebar, whose group labels are translated there. A new page in modlet needs a sidebar entry here.
+- `src/styles/docs.css` gives the documentation the brand's teal and fonts, and keeps code left to right in Arabic and Urdu.
+- The nav and footer link to the documentation in the page's language (`docsPath` in `src/i18n/languages.ts`).
+- The deploy checks out modlet's latest release, so the documentation always describes the version shown in the footer. A release without `docs/` fails the build: the first one with it is v0.2.0.
 
 ## Documentation
 

@@ -20,3 +20,8 @@ export const locales = Object.keys(languages) as Locale[];
 export function localePath(locale: Locale): string {
   return locale === defaultLocale ? '/' : `/${locale}/`;
 }
+
+/** The documentation's home in a language, served by Starlight (see docs-integration/source.mjs). */
+export function docsPath(locale: Locale): string {
+  return `${localePath(locale)}docs/`;
+}

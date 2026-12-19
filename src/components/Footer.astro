@@ -1,13 +1,14 @@
 ---
 import Logo from './Logo.astro';
 import { links, latestVersion } from '../data/project';
-import type { Dictionary } from '../i18n';
+import { docsPath, type Dictionary, type Locale } from '../i18n';
 
 interface Props {
+  locale: Locale;
   t: Dictionary;
 }
 
-const { t } = Astro.props;
+const { locale, t } = Astro.props;
 ---
 
 <footer>
@@ -24,7 +25,7 @@ const { t } = Astro.props;
     <nav>
       <a href={links.repository}>{t.footer.source}</a>
       <a href={links.releases}>{t.footer.releases}</a>
-      <a href={links.docs}>{t.nav.docs}</a>
+      <a href={docsPath(locale)}>{t.nav.docs}</a>
     </nav>
   </div>
 </footer>

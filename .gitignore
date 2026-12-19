@@ -26,3 +26,6 @@ pnpm-debug.log*
 # direnv
 .direnv/
 .envrc
+
+# modlet checkout the documentation is read from (see docs-integration/source.mjs)
+/modlet/

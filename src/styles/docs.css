@@ -1,0 +1,21 @@
+/* The documentation's colours: modlet's teal, the same as --accent in src/layouts/Base.astro. */
+:root {
+  --sl-color-accent-low: #00262f;
+  --sl-color-accent: #38bdd8;
+  --sl-color-accent-high: #b8ecf7;
+  --sl-font: 'Inter Variable', system-ui, sans-serif;
+  --sl-font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #c6eef7;
+  --sl-color-accent: #007d9c;
+  --sl-color-accent-high: #00384a;
+}
+
+/* Code reads left to right in Arabic and Urdu too. */
+[dir='rtl'] .expressive-code pre,
+[dir='rtl'] .sl-markdown-content :not(pre) > code {
+  unicode-bidi: isolate;
+  direction: ltr;
+}

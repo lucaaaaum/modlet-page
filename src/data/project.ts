@@ -38,7 +38,6 @@ const binaryName = `modlet-${latestVersion}-x86_64-linux`;
 
 export const links = {
   repository,
-  docs: `${repository}#readme`,
   releases: `${repository}/releases`,
   binary:
     release?.assets.find((asset) => asset.name.endsWith('-x86_64-linux'))?.browser_download_url ??
