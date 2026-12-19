@@ -31,7 +31,7 @@ For visual changes, look at the page rather than trusting the code: headless Fir
 - `src/layouts/Base.astro` holds the design tokens (`--accent`, `--surface`, `--muted`, …) for the light and dark themes. Use the tokens; don't hard-code colours in components.
 - `src/data/project.ts` holds the repository links and the modlet version (see below). `src/data/examples.ts` builds the examples' requests, MCP tool calls and reviews from each locale's texts.
 - `src/components/SequenceDiagram.svelte` is the "How it works" diagram; `ExamplesCarousel.svelte`, `CodeTabs.svelte` and `ThemeToggle.svelte` are the other islands. Everything else is a static `.astro` component.
-- `src/components/Logo.astro` and `public/favicon.svg` hold a placeholder monogram until modlet has a real logo; swapping the logo means replacing only those two files.
+- `src/components/Logo.astro` and `public/favicon.svg` hold modlet's icon (teal `#007D9C` square, white mark). The original SVGs, icon and logo in colour and white, are in `public/brand/`.
 
 ## Translations
 

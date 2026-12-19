@@ -1,6 +1,6 @@
 ---
-// Placeholder monogram until the real logo is ready.
-// To swap it, replace this SVG and public/favicon.svg.
+// modlet's icon, the same as public/favicon.svg and public/brand/modlet-icone.svg.
+// Its colours are the brand's, so they stay fixed in both themes.
 interface Props {
   size?: number;
 }
@@ -8,13 +8,12 @@ interface Props {
 const { size = 28 } = Astro.props;
 ---
 
-<svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-  <rect width="32" height="32" rx="9" fill="var(--accent)"></rect>
+<svg width={size} height={size} viewBox="0 0 140 140" aria-hidden="true">
+  <rect width="140" height="140" rx="28" fill="#007D9C"></rect>
   <path
-    d="M9.5 22.5v-7a3.25 3.25 0 0 1 6.5 0v7m0-7a3.25 3.25 0 0 1 6.5 0v7"
-    fill="none"
-    stroke="var(--on-accent)"
-    stroke-width="2.4"
-    stroke-linecap="round"
-    stroke-linejoin="round"></path>
+    transform="translate(28,40)"
+    fill="#FFFFFF"
+    fill-rule="evenodd"
+    d="M 6 0 H 78 A 6 6 0 0 1 84 6 V 74 A 6 6 0 0 1 78 80 H 6 A 6 6 0 0 1 0 74 V 6 A 6 6 0 0 1 6 0 Z M 14 80 L 14 32 A 11 11 0 0 1 36 32 L 36 80 Z M 48 80 L 48 48 A 11 11 0 0 1 70 48 L 70 80 Z"
+  ></path>
 </svg>
