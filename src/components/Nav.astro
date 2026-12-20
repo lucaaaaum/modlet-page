@@ -1,0 +1,123 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import LanguagePicker from './LanguagePicker.astro';
+import ThemeToggle from './ThemeToggle.svelte';
+import { docsPath, localePath, type Dictionary, type Locale } from '../i18n';
+import { links } from '../data/project';
+
+interface Props {
+  locale: Locale;
+  t: Dictionary;
+}
+
+const { locale, t } = Astro.props;
+
+const sections = [
+  { href: '#how-it-works', label: t.nav.howItWorks },
+  { href: '#examples', label: t.nav.examples },
+  { href: '#features', label: t.nav.features },
+  { href: '#self-host', label: t.nav.selfHost },
+];
+---
+
+<header class="nav">
+  <div class="container inner">
+    <a class="brand" href={localePath(locale)}>
+      <Logo size={26} />
+      <span>modlet</span>
+    </a>
+
+    <nav class="links" aria-label="Main">
+      {sections.map((s) => <a href={s.href}>{s.label}</a>)}
+      <a href={docsPath(locale)}>{t.nav.docs}</a>
+    </nav>
+
+    <div class="tools">
+      <LanguagePicker locale={locale} label={t.language.label} />
+      <ThemeToggle
+        client:load
+        label={t.theme.label}
+        names={{ light: t.theme.light, system: t.theme.system, dark: t.theme.dark }}
+      />
+      <a class="github" href={links.repository} aria-label="GitHub" title="GitHub">
+        <Icon name="github" size={18} />
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: 64px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+
+  .links {
+    display: flex;
+    gap: 22px;
+    margin-inline-start: 12px;
+  }
+
+  .links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.15s;
+  }
+
+  .links a:hover {
+    color: var(--text);
+  }
+
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+  }
+
+  .github {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+  }
+
+  .github:hover {
+    color: var(--text);
+  }
+
+  @media (max-width: 960px) {
+    .links {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import Pipeline from './Pipeline.astro';
+import ExamplesCarousel from './ExamplesCarousel.svelte';
+import Features from './Features.astro';
+import SelfHost from './SelfHost.astro';
+import Footer from './Footer.astro';
+import { buildExamples } from '../data/examples';
+import { highlightJson } from '../lib/highlight';
+import { languages, useTranslations, useExampleTexts, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const e = t.examples;
+
+const slides = await Promise.all(
+  buildExamples(useExampleTexts(locale)).map(async (example) => ({
+    id: example.id,
+    ...e.items[example.id],
+    verdict: example.verdict,
+    verdictLabel: e.verdicts[example.verdict],
+    requestHtml: await highlightJson(example.request),
+    reviewHtml: await highlightJson(example.review),
+    trace: example.trace.map((call) => ({
+      call: `${call.server}.${call.tool}(${JSON.stringify(call.arguments)})`,
+      result: call.result,
+    })),
+  })),
+);
+---
+
+<Base locale={locale} title={t.meta.title} description={t.meta.description}>
+  <Nav locale={locale} t={t} />
+  <main>
+    <Hero locale={locale} t={t} />
+    <Pipeline t={t} />
+
+    <section class="section examples" id="examples">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">{e.eyebrow}</p>
+          <h2>{e.title}</h2>
+          <p>{e.lede}</p>
+        </div>
+        <ExamplesCarousel
+          client:visible
+          slides={slides}
+          rtl={languages[locale].dir === 'rtl'}
+          strings={{
+            request: e.request,
+            trace: e.trace,
+            review: e.review,
+            noToolCalls: e.noToolCalls,
+            previous: e.previous,
+            next: e.next,
+            goTo: e.goTo,
+          }}
+        />
+      </div>
+    </section>
+
+    <Features t={t} />
+    <SelfHost t={t} />
+  </main>
+  <Footer locale={locale} t={t} />
+</Base>
+
+<style>
+  .examples {
+    border-block-start: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse 50% 40% at 50% 0%, var(--accent-soft), transparent 70%),
+      var(--bg);
+  }
+</style>

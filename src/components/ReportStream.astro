@@ -1,0 +1,128 @@
+---
+// The hero's backdrop: reports of every shape drifting by, some stamped with
+// the verdict modlet gave them. Decorative only, and still under reduced motion.
+import { useStreamReports, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const reports = useStreamReports(Astro.props.locale);
+
+const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+// The report as JSON, each value in a <bdi> so right-to-left text doesn't
+// reorder the quotes and commas around it.
+const toHtml = (json: Record<string, string>) =>
+  '{\n' +
+  Object.entries(json)
+    .map(([key, value]) => `  "${key}": "<bdi>${escape(value)}</bdi>"`)
+    .join(',\n') +
+  '\n}';
+
+// Enough columns for the widest screens, centred and clipped on narrower ones.
+// Each takes four reports, starting at a different one, and shows them twice
+// so the loop has no seam.
+const columns = Array.from({ length: 10 }, (_, c) =>
+  Array.from({ length: 4 }, (_, k) => reports[(c * 3 + k) % reports.length]),
+);
+---
+
+<div class="stream" aria-hidden="true">
+  {
+    columns.map((column, c) => (
+      <div class="column" style={`--i: ${c}`}>
+        {[...column, ...column].map((r) => (
+          <div class="card">
+            <pre set:html={toHtml(r.json)} />
+            {r.verdict && <span class:list={['stamp', r.verdict]}>{r.verdict}</span>}
+          </div>
+        ))}
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .stream {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    overflow: hidden;
+    opacity: 0.6;
+    /* Faint behind the headline, clearer on the example's side, fading at the bottom. */
+    --side: linear-gradient(to var(--toward, right), rgb(0 0 0 / 0.12) 35%, #000 75%);
+    mask-image: var(--side), linear-gradient(#000 60%, transparent);
+    mask-composite: intersect;
+  }
+
+  :global([dir='rtl']) .stream {
+    --toward: left;
+  }
+
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: none;
+    width: 230px;
+    margin-top: calc(mod(var(--i) * 3, 5) * -70px);
+    animation: drift calc(70s + mod(var(--i) * 7, 5) * 12s) linear infinite;
+  }
+
+  .card {
+    position: relative;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  pre {
+    margin: 0;
+    font: 11px/1.5 'JetBrains Mono Variable', ui-monospace, monospace;
+    color: var(--muted);
+    white-space: pre-wrap;
+    direction: ltr;
+    text-align: left;
+  }
+
+  .stamp {
+    position: absolute;
+    inset-block-end: 12px;
+    inset-inline-end: 10px;
+    padding: 2px 8px;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    font: 700 11px/1.4 'JetBrains Mono Variable', ui-monospace, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    transform: rotate(-8deg);
+  }
+
+  .stamp.negative,
+  .stamp.inconclusive {
+    color: var(--muted);
+  }
+
+  @keyframes drift {
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .stream {
+      --side: linear-gradient(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.18));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .column {
+      animation: none;
+    }
+  }
+</style>
