@@ -39,3 +39,24 @@ const exampleTexts: Record<Locale, ExampleTexts> = {
 export function useExampleTexts(locale: Locale): ExampleTexts {
   return exampleTexts[locale];
 }
+
+import type { StreamReport } from '../data/reports';
+import rpEn from './reports/en';
+import rpZh from './reports/zh';
+import rpHi from './reports/hi';
+import rpEs from './reports/es';
+import rpAr from './reports/ar';
+import rpFr from './reports/fr';
+import rpBn from './reports/bn';
+import rpPt from './reports/pt';
+import rpRu from './reports/ru';
+import rpUr from './reports/ur';
+
+const streamReports: Record<Locale, StreamReport[]> = {
+  en: rpEn, zh: rpZh, hi: rpHi, es: rpEs, ar: rpAr, fr: rpFr, bn: rpBn, pt: rpPt, ru: rpRu, ur: rpUr,
+};
+
+/** The joke reports drifting behind the hero, in a language. */
+export function useStreamReports(locale: Locale): StreamReport[] {
+  return streamReports[locale];
+}

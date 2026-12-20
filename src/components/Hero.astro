@@ -3,13 +3,14 @@ import Icon from './Icon.astro';
 import ReportStream from './ReportStream.astro';
 import { highlight } from '../lib/highlight';
 import { links } from '../data/project';
-import type { Dictionary } from '../i18n';
+import type { Dictionary, Locale } from '../i18n';
 
 interface Props {
+  locale: Locale;
   t: Dictionary;
 }
 
-const { t } = Astro.props;
+const { locale, t } = Astro.props;
 
 const register = await highlight(
   `curl https://modlet.example.com/reports \\
@@ -38,7 +39,7 @@ const webhook = await highlight(
 ---
 
 <section class="hero">
-  <div class="backdrop" aria-hidden="true"><ReportStream /></div>
+  <div class="backdrop" aria-hidden="true"><ReportStream locale={locale} /></div>
   <div class="container grid">
     <div class="copy">
       <span class="badge">
