@@ -63,7 +63,7 @@ A sequence diagram with four lanes: your platform, modlet, the LLM provider and 
 
 - `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`, on manual runs and once a day (06:17 UTC).
 - The modlet version shown on the page is never written by hand: `src/data/project.ts` fetches the latest release of `lucaaaaum/modlet` from the GitHub API at build time (with `GITHUB_TOKEN` in CI), and takes the self-host download link from that release's `x86_64-linux` asset. In CI a failed lookup fails the build, so a stale version is never deployed; locally, without network, it falls back to `v0.1.0` with a warning.
-- The daily build is what picks up a new release. Making modlet's release workflow trigger this deploy (which needs a token with access to this repository) is a possible improvement, not yet done.
+- modlet's release workflow runs this deploy when it publishes a latest release (its `landing` job, with the `LANDING_DEPLOY_TOKEN` secret: a fine-grained token with Actions: write on this repository only). The daily build is the fallback if that call fails.
 
 ## Documentation
 
