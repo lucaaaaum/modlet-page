@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  The link preview image, public/og.png (og:image, 1200×630). Language-neutral
+  on purpose: one image serves every locale, so it carries only the brand and
+  protocol names, which stay untranslated. To redraw it, from the repository root:
+
+  firefox --headless -no-remote -profile "$(mktemp -d)" --window-size=1200,630 \
+    --screenshot public/og.png "file://$PWD/scripts/og-image.html"
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face { font-family: Inter; src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2'); font-weight: 100 900; }
+      @font-face { font-family: Mono; src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'); font-weight: 100 800; }
+      html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        background: #fafaf9;
+        background-image: radial-gradient(circle at 85% 15%, rgb(0 125 156 / 0.14), transparent 55%);
+        font-family: Inter, sans-serif; color: #18181b;
+        display: flex; flex-direction: column; justify-content: center; padding: 0 96px; box-sizing: border-box;
+      }
+      .brand { display: flex; align-items: center; gap: 36px; }
+      .name { font-size: 132px; font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
+      .flow { margin-top: 64px; display: flex; align-items: center; gap: 20px; font-family: Mono, monospace; font-size: 32px; }
+      .chip { white-space: nowrap; padding: 14px 24px; border-radius: 14px; background: #fff; border: 2px solid #e5e3de; }
+      .chip.accent { background: #007d9c; border-color: #007d9c; color: #fff; }
+      .arrow { color: #8f8d87; }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <svg width="150" height="150" viewBox="0 0 140 140">
+        <rect width="140" height="140" rx="28" fill="#007D9C"></rect>
+        <path transform="translate(28,40)" fill="#FFFFFF" fill-rule="evenodd"
+          d="M 6 0 H 78 A 6 6 0 0 1 84 6 V 74 A 6 6 0 0 1 78 80 H 6 A 6 6 0 0 1 0 74 V 6 A 6 6 0 0 1 6 0 Z M 14 80 L 14 32 A 11 11 0 0 1 36 32 L 36 80 Z M 48 80 L 48 48 A 11 11 0 0 1 70 48 L 70 80 Z"></path>
+      </svg>
+      <span class="name">modlet</span>
+    </div>
+    <div class="flow">
+      <span class="chip">POST /reports</span>
+      <span class="arrow">→</span>
+      <span class="chip accent">LLM + MCP</span>
+      <span class="arrow">→</span>
+      <span class="chip">report.reviewed</span>
+    </div>
+  </body>
+</html>

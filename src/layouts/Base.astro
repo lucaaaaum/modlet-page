@@ -1,7 +1,8 @@
 ---
 import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
-import { languages, locales, localePath, defaultLocale, type Locale } from '../i18n';
+import { languages, locales, localePath, defaultLocale, docsPath, type Locale } from '../i18n';
+import { latestVersion, links } from '../data/project';
 
 interface Props {
   locale: Locale;
@@ -11,6 +12,30 @@ interface Props {
 
 const { locale, title, description } = Astro.props;
 const language = languages[locale];
+const url = new URL(localePath(locale), Astro.site);
+// public/og.png, drawn from scripts/og-image.html. It has no words to translate.
+const image = new URL('/og.png', Astro.site);
+
+// Tells search engines and assistants that the page is about a piece of software.
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'modlet',
+  description,
+  url: url.href,
+  inLanguage: language.htmlLang,
+  image: image.href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Linux',
+  softwareVersion: latestVersion.replace(/^v/, ''),
+  downloadUrl: links.binary,
+  license: 'https://opensource.org/license/mit',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  softwareHelp: { '@type': 'CreativeWork', url: new URL(docsPath(locale), Astro.site).href },
+  sameAs: [links.repository],
+  author: { '@type': 'Person', name: 'Lucas Renato', url: 'https://github.com/lucaaaaum' },
+};
 ---
 
 <!doctype html>
@@ -25,7 +50,7 @@ const language = languages[locale];
       } catch {}
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="canonical" href={new URL(localePath(locale), Astro.site)} />
+    <link rel="canonical" href={url} />
     {
       locales.map((l) => (
         <link rel="alternate" hreflang={languages[l].htmlLang} href={new URL(localePath(l), Astro.site)} />
@@ -36,7 +61,15 @@ const language = languages[locale];
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL(localePath(locale), Astro.site)} />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content="modlet" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="modlet: POST /reports → LLM + MCP → report.reviewed" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
   </head>

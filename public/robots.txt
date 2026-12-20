@@ -1,0 +1,6 @@
+# Every crawler, search engines and AI assistants alike, may read the whole site.
+User-agent: *
+Allow: /
+
+Sitemap: https://modlet.lucasrenato.com/sitemap-index.xml
+Sitemap: https://modlet.lucasrenato.com/docs/sitemap-index.xml
