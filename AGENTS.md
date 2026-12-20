@@ -59,6 +59,13 @@ A sequence diagram with four lanes: your platform, modlet, the LLM provider and 
 - Each step lasts 7.5 s (`STEP_MS`), and the dot takes the whole step to cross its arrow, so it arrives as the panel moves on. The text of a step is about 30 words, so if readers can't finish, raise it towards 10 s.
 - Hovering with a mouse freezes everything where it is; keyboard focus pauses it too, but a mouse click doesn't leave it paused. Clicking a row, or the panel's previous/next arrows, jumps to that step. It also stops when scrolled off screen and doesn't move the dot under `prefers-reduced-motion`.
 
+## Search engines and link previews
+
+- `public/robots.txt` lets every crawler in, AI assistants' included, and points to both sitemaps: the landing page's (`@astrojs/sitemap` in `astro.config.mjs`, with each locale's hreflang) and Starlight's own in `/docs/`.
+- `src/layouts/Base.astro` gives every locale a canonical URL, hreflang alternates, OpenGraph and Twitter tags, and a schema.org `SoftwareApplication` (JSON-LD) built from the release in `src/data/project.ts`.
+- The link preview image, `public/og.png` (1200×630), is shared by the landing page and the documentation and has no words to translate. It is drawn from `scripts/og-image.html`, whose comment has the command that redraws it.
+- `src/pages/llms.txt.ts` writes `/llms.txt`: a Markdown summary of modlet and an index of the English documentation, with each page's title and description taken from its frontmatter in modlet's `docs/`.
+
 ## Version and deploy
 
 - `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`, on manual runs and once a day (06:17 UTC).
@@ -71,7 +78,7 @@ modlet's documentation is served by [Starlight](https://starlight.astro.build) o
 
 - The Markdown lives in modlet's repository, in `docs/<code>/<page>.md`, which also feeds modlet's GitHub wiki (English only). Write and fix documentation there, not here.
 - `docs-site/source.mjs` finds that folder and maps each file to its page; `docs-site/content.config.ts` loads it as Starlight's `docs` collection; `docs-site/md-links.mjs` turns the pages' relative links (`reports.md#lifecycle`) into site URLs in the same language.
-- `docs.config.mjs` holds the Starlight setup: the ten locales (English as the root locale) and the sidebar, whose group labels are translated there. Starlight looks those labels up by each locale's `lang` (`pt-BR`, `zh-Hans`), not by its code. A new page in modlet needs a sidebar entry here.
+- `docs.config.mjs` holds the Starlight setup: the ten locales (English as the root locale) and the sidebar. The sidebar's groups, their translated labels and their pages are in `docs-site/sidebar.mjs`, which `/llms.txt` reads too. Starlight looks those labels up by each locale's `lang` (`pt-BR`, `zh-Hans`), not by its code. A new page in modlet needs an entry there.
 - `docs-site/styles/docs.css` gives the documentation the brand's teal and fonts, and keeps code left to right in Arabic and Urdu.
 - The nav and footer link to the documentation in the page's language (`docsPath` in `src/i18n/languages.ts`).
 - The deploy checks out modlet's latest release, so the documentation always describes the version shown in the footer. A release without `docs/` fails the build: the first one with it is v0.2.0.

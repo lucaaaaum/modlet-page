@@ -7,6 +7,7 @@ import { defineConfig } from 'astro/config';
 
 import starlight from '@astrojs/starlight';
 import { mdLinks } from './docs-site/md-links.mjs';
+import { sidebar } from './docs-site/sidebar.mjs';
 
 /** Each locale's language tag, where it differs from its code. */
 const lang = /** @type {Record<string, string>} */ ({ pt: 'pt-BR', zh: 'zh-Hans' });
@@ -47,23 +48,13 @@ export default defineConfig({
         ru: { label: 'Русский', lang: 'ru' },
         ur: { label: 'اردو', lang: 'ur', dir: 'rtl' },
       },
-      sidebar: [
-        group(
-          { en: 'Start here', pt: 'Comece aqui', es: 'Empieza aquí', fr: 'Commencer', zh: '从这里开始', hi: 'यहाँ से शुरू करें', ar: 'ابدأ من هنا', bn: 'এখান থেকে শুরু', ru: 'С чего начать', ur: 'یہاں سے شروع کریں' },
-          ['index', 'getting-started', 'configuration', 'authentication'],
-        ),
-        group(
-          { en: 'Setup', pt: 'Preparação', es: 'Preparación', fr: 'Mise en place', zh: '设置', hi: 'सेटअप', ar: 'الإعداد', bn: 'সেটআপ', ru: 'Настройка', ur: 'سیٹ اپ' },
-          ['providers', 'profiles', 'mcp-servers'],
-        ),
-        group(
-          { en: 'Moderating', pt: 'Moderação', es: 'Moderación', fr: 'Modération', zh: '审核', hi: 'मॉडरेशन', ar: 'الإشراف', bn: 'মডারেশন', ru: 'Модерация', ur: 'ماڈریشن' },
-          ['reports', 'reviews', 'webhooks'],
-        ),
-        group(
-          { en: 'Help', pt: 'Ajuda', es: 'Ayuda', fr: 'Aide', zh: '帮助', hi: 'सहायता', ar: 'المساعدة', bn: 'সাহায্য', ru: 'Помощь', ur: 'مدد' },
-          ['support'],
-        ),
+      sidebar: sidebar.map(({ labels, pages }) => group(labels, pages)),
+      // The link preview image, public/og.png of the landing page's build.
+      head: [
+        { tag: 'meta', attrs: { property: 'og:image', content: 'https://modlet.lucasrenato.com/og.png' } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'modlet: POST /reports → LLM + MCP → report.reviewed' } },
       ],
     }),
 
