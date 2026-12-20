@@ -56,7 +56,7 @@ The page is served in ten languages: English at `/`, and the others under their 
 A sequence diagram with four lanes: your platform, modlet, the LLM provider and your MCP servers. Only modlet is coloured (`--accent`); the other three stay neutral grey. Each of the nine steps is one message between lanes, explained in the side panel.
 
 - One JavaScript clock (`requestAnimationFrame`) drives the highlighted row, the travelling dot and the panel, so they can't drift apart. Don't move any of it back to independent CSS animations.
-- Each step lasts 7.5 s (`STEP_MS`); the dot crosses its arrow in the first 1.5 s (`TRAVEL_MS`). The text of a step is about 30 words, so if readers can't finish, raise it towards 10 s.
+- Each step lasts 7.5 s (`STEP_MS`), and the dot takes the whole step to cross its arrow, so it arrives as the panel moves on. The text of a step is about 30 words, so if readers can't finish, raise it towards 10 s.
 - Hovering with a mouse freezes everything where it is; keyboard focus pauses it too, but a mouse click doesn't leave it paused. Clicking a row, or the panel's previous/next arrows, jumps to that step. It also stops when scrolled off screen and doesn't move the dot under `prefers-reduced-motion`.
 
 ## Version and deploy
