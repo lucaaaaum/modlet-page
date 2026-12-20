@@ -59,10 +59,9 @@
   );
 
   // A single clock drives the highlight, the travelling dot and the panel.
-  // Each step stays up long enough to see where the message goes and read
-  // the explanation; the dot itself only needs a moment to travel.
+  // Each step stays up long enough to read the explanation, and the dot
+  // takes the whole step to cross its arrow, so it arrives as the card ends.
   const STEP_MS = 7_500;
-  const TRAVEL_MS = 1_500;
 
   let current = $state(0);
   let elapsed = $state(0);
@@ -73,7 +72,7 @@
   let root: HTMLElement;
 
   const paused = $derived(hovering || focused);
-  const progress = $derived(reducedMotion ? 1 : Math.min(elapsed / TRAVEL_MS, 1));
+  const progress = $derived(reducedMotion ? 1 : Math.min(elapsed / STEP_MS, 1));
   const active = $derived(rows[current]);
 
   onMount(() => {
