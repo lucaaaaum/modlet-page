@@ -75,7 +75,7 @@ const es: Dictionary = {
       },
       {
         title: 'El modelo decide',
-        body: 'Un veredicto estructurado, positive, negative o inconclusive, con resúmenes y tus campos extra, validados contra tu esquema.',
+        body: 'Un veredicto estructurado, positive, negative o inconclusive, con los campos extra que pidas, como resúmenes, validados contra tu esquema.',
       },
       {
         title: 'Tu plataforma recibe el aviso',

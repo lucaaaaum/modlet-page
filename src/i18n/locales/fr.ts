@@ -75,7 +75,7 @@ const fr: Dictionary = {
       },
       {
         title: 'Le modèle tranche',
-        body: 'Un verdict structuré, positive, negative ou inconclusive, avec résumés et vos champs supplémentaires, validés selon votre schéma.',
+        body: 'Un verdict structuré, positive, negative ou inconclusive, avec les champs supplémentaires que vous demandez, comme des résumés, validés selon votre schéma.',
       },
       {
         title: 'Votre plateforme est prévenue',
