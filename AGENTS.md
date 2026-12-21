@@ -46,6 +46,8 @@ For visual changes, look at the page rather than trusting the code: headless Fir
 
 The page is served in ten languages: English at `/`, and the others under their code (`/pt/`, `/zh/`, `/ar/`, …), listed in `src/i18n/languages.ts`.
 
+GitHub Pages can't read `Accept-Language`, so `/` redirects in the browser: an inline script in `src/layouts/Base.astro`, on the English page only, sends the reader to the language they last chose in the picker (`localStorage` `locale`, set by `LanguagePicker.astro`), or else to the first of `navigator.languages` the page is served in, by primary subtag (`pt-BR` → `/pt/`). Choosing English in the picker keeps them on `/`. The other locales never redirect, and crawlers, which read English, stay on `/`, the `x-default`.
+
 - Each locale's interface strings are a file in `src/i18n/locales/`, typed against `en.ts`, so a missing or extra string fails `npx astro check`. Any new string goes into all ten files.
 - The examples' human text (notes, titles, messages, tool results, review summaries) is translated too, one file per locale in `src/i18n/examples/`. JSON keys and enum values (`positive`, `scam`, …) stay in English, because they are the API.
 - Protocol names in the diagram (`POST /reports`, `report.reviewed`, `2xx`, …) and code samples stay untranslated.

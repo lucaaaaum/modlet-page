@@ -24,6 +24,7 @@ const { locale, label } = Astro.props;
             lang={languages[l].htmlLang}
             dir={languages[l].dir}
             hreflang={languages[l].htmlLang}
+            data-locale={l}
             aria-current={l === locale ? 'page' : undefined}
           >
             {languages[l].name}
@@ -35,6 +36,16 @@ const { locale, label } = Astro.props;
 </details>
 
 <script>
+  // Remembers the reader's choice, which then outweighs the browser's languages
+  // when they come back to / (see the redirect in Base.astro).
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-language-picker] a[data-locale]')) {
+    link.addEventListener('click', () => {
+      try {
+        localStorage.setItem('locale', link.dataset.locale!);
+      } catch {}
+    });
+  }
+
   document.addEventListener('click', (event) => {
     for (const picker of document.querySelectorAll<HTMLDetailsElement>('[data-language-picker]')) {
       if (picker.open && !picker.contains(event.target as Node)) picker.open = false;
