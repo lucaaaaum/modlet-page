@@ -75,7 +75,7 @@ const zh: Dictionary = {
       },
       {
         title: '模型作出裁决',
-        body: '结构化的裁决（positive、negative 或 inconclusive），附带摘要和你的额外字段，并按你的 schema 校验。',
+        body: '结构化的裁决（positive、negative 或 inconclusive），附带你所要求的额外字段（例如摘要），并按你的 schema 校验。',
       },
       {
         title: '你的平台收到通知',

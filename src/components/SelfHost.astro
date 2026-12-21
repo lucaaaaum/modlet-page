@@ -21,7 +21,8 @@ const nixos = await highlight(
         {
           services.modlet = {
             enable = true;
-            secretsFile = "/run/secrets/modlet"; # DATABASE_URL=…
+            # MODLET_DATABASE_URL=… and MODLET_ENCRYPTION_KEY=…
+            secretsFile = "/run/secrets/modlet";
           };
         }
       ];
@@ -35,7 +36,9 @@ const binary = await highlight(
   `curl -Lo modlet ${links.binary}
 chmod +x modlet
 
-DATABASE_URL="postgresql://modlet@localhost/modlet" ./modlet`,
+export MODLET_DATABASE_URL="postgresql://modlet@localhost/modlet"
+export MODLET_ENCRYPTION_KEY="…"   # once: openssl rand -base64 32
+./modlet`,
   'bash',
 );
 
@@ -44,20 +47,26 @@ const source = await highlight(
 cd modlet
 
 nix build .#modlet       # or: go build ./cmd/modlet
-DATABASE_URL="postgresql://modlet@localhost/modlet" ./result/bin/modlet`,
+
+export MODLET_DATABASE_URL="postgresql://modlet@localhost/modlet"
+export MODLET_ENCRYPTION_KEY="…"   # once: openssl rand -base64 32
+./result/bin/modlet`,
   'bash',
 );
 
 const token = await highlight(
-  `DATABASE_URL=… modlet token create -name admin -expires-in-days 90`,
+  `MODLET_DATABASE_URL=… modlet token create -name admin -expires-in-days 90`,
   'bash',
 );
 
 const variables = [
-  ['DATABASE_URL', 'postgresql://…'],
-  ['PORT', '8080'],
-  ['PROMPT_INJECTION_GUARD', 'true'],
-  ['JOB_GRACE_PERIOD', '60s'],
+  ['MODLET_DATABASE_URL', 'postgresql://…'],
+  ['MODLET_ENCRYPTION_KEY', 'openssl rand -base64 32'],
+  ['MODLET_PORT', '8080'],
+  ['MODLET_PROMPT_INJECTION_GUARD', 'true'],
+  ['MODLET_JOB_GRACE_PERIOD', '60s'],
+  ['MODLET_SWEEP_INTERVAL', '1m'],
+  ['MODLET_RETENTION_*_DAYS', '0'],
 ];
 ---
 
@@ -133,7 +142,9 @@ const variables = [
   dl div {
     display: flex;
     justify-content: space-between;
-    gap: 16px;
+    flex-wrap: wrap;
+    column-gap: 16px;
+    row-gap: 2px;
     padding: 10px 14px;
     background: var(--surface);
   }
@@ -144,6 +155,7 @@ const variables = [
 
   dd {
     margin: 0;
+    white-space: nowrap;
     color: var(--faint);
   }
 

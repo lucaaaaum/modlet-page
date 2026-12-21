@@ -75,7 +75,7 @@ const ar: Dictionary = {
       },
       {
         title: 'النموذج يحكم',
-        body: 'حكم منظَّم — positive أو negative أو inconclusive — مع ملخصات وحقولك الإضافية، بعد التحقق منها وفق مخططك.',
+        body: 'حكم منظَّم — positive أو negative أو inconclusive — مع الحقول الإضافية التي تطلبها، كالملخصات، بعد التحقق منها وفق مخططك.',
       },
       {
         title: 'منصتك تتلقى الإشعار',

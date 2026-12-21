@@ -73,7 +73,7 @@ const en = {
       },
       {
         title: 'The model decides',
-        body: 'A structured verdict, positive, negative or inconclusive, with summaries and your extra fields, checked against your schema.',
+        body: 'A structured verdict, positive, negative or inconclusive, with the extra fields you ask for, such as summaries, checked against your schema.',
       },
       {
         title: 'Your platform is notified',
